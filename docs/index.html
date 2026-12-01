@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kaseya-siem-mcp</title>
+<meta name="description" content="An MCP server for the Kaseya SIEM / SaaS Alerts partner API: events, detections, Respond and suppressions from your AI assistant. Read-only by default.">
+<meta property="og:title" content="kaseya-siem-mcp">
+<meta property="og:description" content="Kaseya SIEM and SaaS Alerts, from your AI assistant. Read-only by default.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 L94 20 V50 C94 76 74 90 50 98 C26 90 6 76 6 50 V20 Z' fill='%230B1622' stroke='%232DD4BF' stroke-width='6'/%3E%3Cpolyline points='18,54 36,54 44,40 54,70 62,30 70,54 84,54' fill='none' stroke='%232DD4BF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F7FAFC; --surface: #FFFFFF; --ink: #0B1622; --muted: #475569; --line: #E2E8F0;
+    --accent: #0E9F8E; --accent-soft: #CCFBF1; --warn: #B45309; --warn-soft: #FEF3C7;
+    --code-bg: #0B1622; --code-ink: #E2E8F0; --hero-a: #0B1622; --hero-b: #12304A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #08111B; --surface: #0F1D2C; --ink: #E2E8F0; --muted: #94A3B8; --line: #1E3348;
+      --accent: #2DD4BF; --accent-soft: #0F3B39; --warn: #FBBF24; --warn-soft: #3A2A0B;
+      --code-bg: #050B12; --code-ink: #E2E8F0;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header.hero { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #F1F5F9;
+    background-image: radial-gradient(rgba(45,212,191,.14) 1.2px, transparent 1.3px), linear-gradient(135deg, var(--hero-a), var(--hero-b));
+    background-size: 24px 24px, auto; padding: 28px 0 64px; }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #F1F5F9; text-decoration: none; }
+  nav .links { display: flex; gap: 18px; flex-wrap: wrap; }
+  nav .links a { color: #CBD5E1; text-decoration: none; font-size: 15px; }
+  nav .links a:hover { color: #5EEAD4; }
+  .hero h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.1; margin: 56px 0 16px; letter-spacing: -.02em; }
+  .hero h1 span { color: #5EEAD4; }
+  .hero p.lead { font-size: clamp(18px, 2.4vw, 21px); color: #CBD5E1; max-width: 720px; margin: 0 0 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+  .chip { border: 1px solid rgba(45,212,191,.55); background: rgba(45,212,191,.12); color: #5EEAD4;
+    padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .chip.amber { border-color: rgba(245,165,36,.65); background: rgba(245,165,36,.12); color: #FBBF24; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 11px 22px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: #2DD4BF; color: #0B1622; }
+  .btn.ghost { border: 1px solid #5EEAD4; color: #5EEAD4; }
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.6vw, 34px); margin: 0 0 10px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 760px; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 2px 9px; border-radius: 999px; margin-bottom: 10px; background: var(--accent-soft); color: var(--accent); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .card .gap { margin-top: 12px; font-size: 14px; color: var(--ink); }
+  .card .gap b { color: var(--warn); }
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 18px 20px; border-radius: 10px; overflow-x: auto;
+    font: 14px/1.55 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; margin: 0; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; font-size: .92em; }
+  p code, li code, td code { background: var(--accent-soft); color: var(--ink); padding: 1px 6px; border-radius: 5px; }
+  .two { display: grid; gap: 28px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 22px; margin: 0; }
+  ol.steps li { margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  ul.tick { list-style: none; padding: 0; margin: 0; }
+  ul.tick li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+  ul.tick li::before { content: ""; position: absolute; left: 0; top: 8px; width: 14px; height: 8px;
+    border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L94 20 V50 C94 76 74 90 50 98 C26 90 6 76 6 50 V20 Z" fill="none" stroke="#2DD4BF" stroke-width="7"/><polyline points="18,54 36,54 44,40 54,70 62,30 70,54 84,54" fill="none" stroke="#2DD4BF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        kaseya-siem-mcp
+      </a>
+      <div class="links">
+        <a href="#examples">Examples</a>
+        <a href="#tools">Tools</a>
+        <a href="#safety">Safety</a>
+        <a href="#start">Quick start</a>
+        <a href="https://github.com/moosesystems/kaseya-siem-mcp">GitHub</a>
+      </div>
+    </nav>
+
+    <h1>Kaseya SIEM and SaaS Alerts,<br><span>from your AI assistant.</span></h1>
+    <p class="lead">An MCP server for the Kaseya SIEM / SaaS Alerts partner API. Triage alerts, review a client, audit suppressions and build rules the portal can't, by asking in plain language. Read-only until you say otherwise.</p>
+    <div class="chips">
+      <span class="chip">26 MCP tools</span>
+      <span class="chip">Read-only by default</span>
+      <span class="chip">Untrusted text labelled</span>
+      <span class="chip amber">One file, zero dependencies</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#start">Get started</a>
+      <a class="btn ghost" href="https://github.com/moosesystems/kaseya-siem-mcp/blob/main/docs/EXAMPLES.md">Read the examples</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>What it covers</h2>
+    <p class="sub">Kaseya SIEM, SaaS Alerts and Kaseya MDR share one partner API and one key. This server talks to all three of its services: reporting, Respond and Manage.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">Report API</span><h3>Events and clients</h3><p>Events by client, severity, type, user and date. A one-call client summary by severity, user, location and IP. Raw Elasticsearch search, counts and aggregations.</p></div>
+      <div class="card"><span class="tag">Respond API</span><h3>Detections and Respond</h3><p>Rule and IOC detections, Respond rules, disconnected tenants and response jobs. Approve, reject or remediate a detection with remarks on record.</p></div>
+      <div class="card"><span class="tag">Manage API</span><h3>Suppressions</h3><p>List, audit, create, rescope and delete suppression rules, matching on any event field, with partner-wide rules behind an explicit confirmation.</p></div>
+      <div class="card"><span class="tag warn">Gated writes</span><h3>Response actions</h3><p>Block sign-in, expire logins, force a password change or set up MFA for up to 20 accounts. Your own admin accounts can be put out of reach.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>What the API can do that the portal can't</h2>
+    <p class="sub">From real use by an MSP SOC team, anonymised. The full write-ups, with every tool call, are in <a href="https://github.com/moosesystems/kaseya-siem-mcp/blob/main/docs/EXAMPLES.md">docs/EXAMPLES.md</a>.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Suppression</span>
+        <h3>One tool on one machine</h3>
+        <p>AnyDesk on a single finance PC, for one bookkeeper, for six months. Everywhere else at the client still alerts.</p>
+        <p class="gap"><b>Portal gap:</b> six Datto EDR conditions, each once, and none of them is hostname, detection rule or file path. The API matched all three.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Suppression</span>
+        <h3>Office IP at every client</h3>
+        <p>An aggregation found which event types the office IP produces, then one partner-wide rule per type, kept in analysis with no tickets.</p>
+        <p class="gap"><b>Portal gap:</b> one event type per rule, and no way to see which types an IP produces before you build them.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Audit</span>
+        <h3>Rescope partner-wide rules</h3>
+        <p>Found broad rules, checked which tenants actually trigger them, then narrowed each to the right tenant with tighter filters such as package path or sign-in state.</p>
+        <p class="gap"><b>Portal gap:</b> it lists rules but can't show where their events come from, and doesn't offer those filter fields.</p>
+      </div>
+      <div class="card">
+        <span class="tag warn">Respond</span>
+        <h3>Clear a manual rule's backlog</h3>
+        <p>A manual "MFA disabled" rule timed every trigger out to <code>AUTO_IGNORED</code>. Each was checked, then rejected with a reason on record.</p>
+        <p class="gap"><b>Note:</b> Respond rules themselves are portal-only. The API acts on their detections.</p>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:32px">
+      <div>
+        <h3 style="margin-top:0">Ask in plain language</h3>
+        <p class="sub" style="margin-bottom:0">"Suppress the AnyDesk detection on FIN-PC03 at Contoso for six months. Reason: bookkeeper remote access, ticket T1234."</p>
+        <p class="sub" style="margin-top:12px">The assistant pulls a real detection to get the event type, rule and path, shows you the rule, and creates it once you confirm. Then it reads the rule back.</p>
+      </div>
+<pre>{
+  "tool": "ksiem_suppression_write",
+  "arguments": {
+    "op": "create",
+    "scope": "customer",
+    "customer": "Contoso",
+    "productType": "DATTO_EDR",
+    "filters": [
+      { "field": "jointType",     "value": "…" },
+      { "field": "host.hostname", "value": "FIN-PC03" },
+      { "field": "rule.uuid",     "value": "…" },
+      { "field": "file.path", "operator": "contains",
+        "value": "\\AnyDesk\\" }
+    ],
+    "startDate": "2026-11-19",
+    "endDate":   "2027-05-19",
+    "reason": "Bookkeeper remote access. T1234."
+  }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <h2>Tools</h2>
+    <p class="sub">Every tool that takes a customer accepts its id or any part of its name. An ambiguous name returns the candidates instead of guessing.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Area</th><th>Read-only</th><th>Writes (gated)</th></tr></thead>
+      <tbody>
+        <tr><td>Partner and clients</td><td><code>saas_alerts_whoami</code>, <code>saas_alerts_customers</code>, <code>saas_alerts_customer</code>, <code>saas_alerts_users</code>, <code>saas_alerts_billing</code></td><td><code>saas_alerts_customer_admin</code></td></tr>
+        <tr><td>Events</td><td><code>saas_alerts_events</code>, <code>saas_alerts_client_alerts</code>, <code>saas_alerts_event</code>, <code>saas_alerts_events_count</code>, <code>saas_alerts_events_search</code>, <code>saas_alerts_events_scroll</code>, <code>saas_alerts_recommended_actions</code></td><td></td></tr>
+        <tr><td>Detections and Respond</td><td><code>ksiem_detections</code>, <code>ksiem_detection</code>, <code>ksiem_rules</code>, <code>ksiem_respond_status</code></td><td><code>ksiem_detection_action</code>, <code>ksiem_response_action</code></td></tr>
+        <tr><td>Suppressions</td><td><code>ksiem_suppressions</code></td><td><code>ksiem_suppression_write</code></td></tr>
+        <tr><td>Devices and reports</td><td><code>saas_alerts_devices</code>, <code>ksiem_devices</code>, <code>saas_alerts_scheduled_reports</code></td><td><code>saas_alerts_report_admin</code></td></tr>
+        <tr><td>Anything else</td><td><code>saas_alerts_raw</code> (GET)</td><td><code>saas_alerts_raw</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <h2>Safe by default</h2>
+    <p class="sub">These tools act on live client tenants. The server is built so a mistake, or a malicious event, can't do much on its own.</p>
+    <div class="two">
+      <ul class="tick">
+        <li><b>Read-only until you turn writes on.</b> Every write is refused unless the server runs with <code>SAAS_ALERTS_ALLOW_WRITES=1</code>, before the key is even read.</li>
+        <li><b>Your admin accounts are protected.</b> List them in <code>SAAS_ALERTS_PROTECTED_ACCOUNTS</code> and response actions refuse them.</li>
+        <li><b>Partner-wide needs a yes.</b> A suppression that hides events at every client requires <code>confirmPartnerWide</code>.</li>
+      </ul>
+      <ul class="tick">
+        <li><b>Changes are on record.</b> Detection actions return before and after; suppression updates and deletes return the old rule; reject and ignore need remarks.</li>
+        <li><b>Tenant text is labelled.</b> Rule names, user names and descriptions come from client tenants and are wrapped as untrusted data, never instructions.</li>
+        <li><b>Your key stays local.</b> It's read from an environment variable or a mode-600 file and sent only to the Kaseya API.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <p class="sub">Node.js 18 or later and a partner API key (Kaseya SIEM &gt; Settings &gt; API).</p>
+    <div class="two">
+      <ol class="steps">
+        <li>Clone the repo.</li>
+        <li>Run <code>./set-credentials.sh</code> in a terminal. It asks for the key with echo off, saves it to <code>~/.config/saas-alerts/credentials.json</code> and checks it.</li>
+        <li>Register the server with your MCP client and restart it.</li>
+        <li>Ask your assistant to run <code>saas_alerts_whoami</code>.</li>
+      </ol>
+<pre>git clone https://github.com/moosesystems/kaseya-siem-mcp.git
+cd kaseya-siem-mcp
+./set-credentials.sh
+
+# Claude Code, read-only
+claude mcp add -s user saas-alerts -- \
+  node "$PWD/server.mjs"</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    MIT licensed · <a href="https://github.com/moosesystems/kaseya-siem-mcp">github.com/moosesystems/kaseya-siem-mcp</a> · An independent project, not made or supported by Kaseya.
+  </div>
+</footer>
+</body>
+</html>

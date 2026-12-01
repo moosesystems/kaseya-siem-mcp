@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="t d">
+  <title id="t">kaseya-siem-mcp</title>
+  <desc id="d">Kaseya SIEM and SaaS Alerts for your AI assistant. Read-only by default.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1622"/>
+      <stop offset="1" stop-color="#12304A"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#2DD4BF" fill-opacity="0.13"/>
+    </pattern>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0E9F8E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#dots)"/>
+
+  <!-- shield with a detection pulse -->
+  <g transform="translate(96 62)">
+    <path d="M98 0 L196 34 V104 C196 160 154 194 98 214 C42 194 0 160 0 104 V34 Z" fill="url(#shield)" fill-opacity="0.16" stroke="#2DD4BF" stroke-width="3"/>
+    <polyline points="24,112 64,112 80,82 100,150 118,62 136,112 172,112" fill="none" stroke="#2DD4BF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="118" cy="62" r="9" fill="#F5A524"/>
+  </g>
+
+  <g font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif">
+    <text x="360" y="138" font-size="64" font-weight="700" fill="#F1F5F9">kaseya-siem-mcp</text>
+    <text x="362" y="186" font-size="26" fill="#CBD5E1">Kaseya SIEM and SaaS Alerts, from your AI assistant</text>
+    <g font-size="17" font-weight="600">
+      <rect x="362" y="214" width="160" height="34" rx="17" fill="#2DD4BF" fill-opacity="0.15" stroke="#2DD4BF" stroke-opacity="0.6"/>
+      <text x="442" y="236" text-anchor="middle" fill="#5EEAD4">26 MCP tools</text>
+      <rect x="536" y="214" width="224" height="34" rx="17" fill="#2DD4BF" fill-opacity="0.15" stroke="#2DD4BF" stroke-opacity="0.6"/>
+      <text x="648" y="236" text-anchor="middle" fill="#5EEAD4">read-only by default</text>
+      <rect x="774" y="214" width="204" height="34" rx="17" fill="#F5A524" fill-opacity="0.15" stroke="#F5A524" stroke-opacity="0.7"/>
+      <text x="876" y="236" text-anchor="middle" fill="#FBBF24">zero dependencies</text>
+    </g>
+  </g>
+</svg>
