@@ -1,0 +1,19 @@
+# Credentials live in ~/.config/saas-alerts/ (written by set-credentials.sh), never here.
+credentials*
+*.token
+*.secret
+.env
+.env.*
+*.key
+*.pem
+
+# Local noise
+node_modules/
+*.bak
+*.bak-*
+*.log
+__pycache__/
+*.pyc
+
+# Exports pulled from live consoles stay out of git.
+backups/
