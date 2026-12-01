@@ -13,6 +13,7 @@ node_modules/
 *.bak-*
 *.log
 __pycache__/
+.claude/
 *.pyc
 
 # Exports pulled from live consoles stay out of git.

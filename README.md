@@ -1,8 +1,29 @@
-# kaseya-siem-mcp
+<p align="center">
+  <a href="https://moosesystems.github.io/kaseya-siem-mcp/"><img src="docs/images/banner.svg" alt="kaseya-siem-mcp: Kaseya SIEM and SaaS Alerts, from your AI assistant" width="100%"></a>
+</p>
 
-An MCP server that gives Claude (or any MCP client) access to the Kaseya SIEM /
-SaaS Alerts partner API. Kaseya SIEM, SaaS Alerts and Kaseya MDR share one
-partner API and one key, so a single server covers:
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2DD4BF?style=flat-square"></a>
+  <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-12304A?style=flat-square&logo=node.js&logoColor=white">
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-12304A?style=flat-square">
+  <img alt="Read-only by default" src="https://img.shields.io/badge/writes-off%20by%20default-F5A524?style=flat-square">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-26%20tools-0B1622?style=flat-square">
+</p>
+
+<p align="center">
+  <b><a href="https://moosesystems.github.io/kaseya-siem-mcp/">Website</a></b> ·
+  <b><a href="#-quick-start">Quick start</a></b> ·
+  <b><a href="docs/EXAMPLES.md">Examples</a></b> ·
+  <b><a href="#-tools">Tools</a></b> ·
+  <b><a href="#-safety">Safety</a></b> ·
+  <b><a href="CHANGELOG.md">Changelog</a></b>
+</p>
+
+---
+
+**kaseya-siem-mcp** is an MCP server that gives Claude (or any MCP client)
+the Kaseya SIEM / SaaS Alerts partner API. Kaseya SIEM, SaaS Alerts and Kaseya
+MDR share one partner API and one key, so a single server covers:
 
 - **SaaS Alerts reporting:** customers (client Microsoft 365 and Google
   Workspace tenants), security events, users, Unify device mapping, billing
@@ -10,17 +31,52 @@ partner API and one key, so a single server covers:
 - **Kaseya SIEM:** detections, Respond state, response actions and
   suppressions (the `ksiem_*` tools).
 
-It is a single Node.js file with no dependencies. It is read-only unless you
-turn writes on.
+It is a single Node.js file with no dependencies, and it is read-only unless
+you turn writes on.
 
-This is an independent project, not made or supported by Kaseya.
+> This is an independent project, not made or supported by Kaseya.
 
-## Requirements
+## 💡 What the API can do that the portal can't
+
+From real use by an MSP SOC team, anonymised. Each one is written up in full,
+with every tool call, in **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
+
+| | Example | Why the portal couldn't |
+|---|---|---|
+| 🎯 | **[One tool on one machine.](docs/EXAMPLES.md#1-suppress-one-tool-on-one-machine)** AnyDesk suppressed on one finance PC for one bookkeeper, for six months, matched on hostname, detection rule and file path. | The portal offers six Datto EDR conditions, each once, and none of those three fields. |
+| 🏢 | **[Office IP at every client.](docs/EXAMPLES.md#2-office-ip-across-every-client-one-rule-per-event-type)** An aggregation found which event types the office IP produces, then one partner-wide rule per type. | One event type per rule (`jointType` is `equals` only), and no way to see which types an IP produces first. |
+| 🔍 | **[Audit and rescope partner-wide rules.](docs/EXAMPLES.md#3-audit-and-rescope-partner-wide-rules)** Checked which tenants really trigger each broad rule, then narrowed it, adding filters such as package path or sign-in state. | The portal can't show where a rule's events come from, and doesn't offer those fields. |
+| ✅ | **[Clear a manual Respond rule's backlog.](docs/EXAMPLES.md#4-clear-the-backlog-a-manual-respond-rule-leaves-behind)** Triggers that timed out to `AUTO_IGNORED` were checked and rejected with remarks on record. | Respond rules themselves stay portal-only; the API acts on their detections. |
+
+```json
+{
+  "tool": "ksiem_suppression_write",
+  "arguments": {
+    "op": "create",
+    "scope": "customer",
+    "customer": "Contoso",
+    "productType": "DATTO_EDR",
+    "filters": [
+      { "field": "jointType",     "operator": "equals",   "value": "<the EDR event type>" },
+      { "field": "host.hostname", "operator": "equals",   "value": "FIN-PC03" },
+      { "field": "rule.uuid",     "operator": "equals",   "value": "<the AnyDesk detection rule uuid>" },
+      { "field": "file.path",     "operator": "contains", "value": "\\AnyDesk\\" }
+    ],
+    "startDate": "2026-11-19",
+    "endDate": "2027-05-19",
+    "reason": "External bookkeeper uses AnyDesk on FIN-PC03 only. Ticket T1234."
+  }
+}
+```
+
+## 🚀 Quick start
+
+### Requirements
 
 - Node.js 18 or later
 - A Kaseya SIEM / SaaS Alerts partner API key (Kaseya SIEM > Settings > API)
 
-## Setup
+### Setup
 
 1. Clone the repo:
 
@@ -45,7 +101,7 @@ This is an independent project, not made or supported by Kaseya.
 From the shell, `node server.mjs --check` verifies the key and
 `node server.mjs --tool <name> '<json args>'` runs one tool and prints its JSON.
 
-## Settings (environment variables)
+## 🔧 Settings
 
 | Variable | Effect |
 | --- | --- |
@@ -59,7 +115,7 @@ From the shell, `node server.mjs --check` verifies the key and
 | `SAAS_ALERTS_TIMEOUT_MS` | Per-request timeout (default 60000) |
 | `SAAS_ALERTS_UNTRUSTED_MARKERS=off` | Stop wrapping tenant-sourced text (see below) |
 
-## Tools
+## 🧰 Tools
 
 Every tool that takes `customer` accepts the customer id or any part of the
 name. An ambiguous name returns the candidates instead of guessing.
@@ -109,7 +165,7 @@ Not implemented: rule and IOC edits, turning Respond on or off, application
 connections, Delete User and Reset User Password. Unblocking a user is done in
 the Kaseya SIEM portal and the client tenant.
 
-## Safety
+## 🔒 Safety
 
 **Read-only by default.** Every write is refused unless the server runs with
 `SAAS_ALERTS_ALLOW_WRITES=1`, and the refusal happens before the key is read.
@@ -139,7 +195,7 @@ carrying that text are wrapped in `<saas-alerts-data>` with a note that the
 block is data, and any literal closing tag inside is neutralised. This is
 labelling, not a control; the write switch is what limits the damage.
 
-## API notes
+## 📝 API notes
 
 - Base URL `https://us-central1-the-byway-248217.cloudfunctions.net/reportApi/api/v1`,
   key in an `api_key` header. The Respond and Manage APIs are sibling Cloud
@@ -160,6 +216,6 @@ labelling, not a control; the write switch is what limits the damage.
   Any event field works as a filter (for example `host.hostname`, `rule.uuid`,
   `file.path`), not only the six conditions the portal offers.
 
-## Licence
+## 📄 Licence
 
 MIT. See [LICENSE](LICENSE).
